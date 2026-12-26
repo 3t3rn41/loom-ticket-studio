@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜织所 · 织出一张票</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="row">
+ <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true">
+  <path fill="#fc6b4a" d="M19 1h6v12l9-9 6 6-9 9h12v6H31l9 9-6 6-9-9v12h-6V31l-9 9-6-6 9-9H1v-6h12l-9-9 6-6 9 9z"/>
+  <circle fill="#10161e" cx="22" cy="22" r="6"/><circle fill="#ffcd72" cx="22" cy="22" r="3"/></svg>
+  <div><h1>夜织所</h1><small>NIGHT LOOM</small></div></div>
+ <div class="project">织出一张票 <b>分镜台</b></div>
+ <div class="spec">1280 × 720　/　24 fps　/　18 s</div>
+ <nav><button id="help">操作说明</button><button id="project">工程</button><button id="png">单帧 PNG</button><button id="movie" class="hot">导出 WebM</button></nav>
+</div></header>
+<main>
+<section class="viewer">
+ <div class="filmBox"><canvas width="1280" height="720" id="film" role="img" aria-label="当前片帧"></canvas></div>
+ <div class="transport">
+  <div class="bar"><button id="prev" aria-label="前一帧" title="前一帧">│◀</button>
+   <button id="play" class="hot" aria-label="播放" title="播放或暂停">▶</button>
+   <button id="next" aria-label="后一帧" title="后一帧">▶│</button>
+   <button id="loop" aria-pressed="true">循环</button>
+   <button id="clip" aria-pressed="false">仅本镜</button>
+   <select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+   <label class="tc"><input id="clock" value="00:00:00" maxlength="8" aria-label="时间码，分秒帧" spellcheck="false"></label>
+   <label class="frame">帧 <input type="number" id="frame" min="0" max="431" step="1" value="0" aria-label="帧号"> <span>/ 431</span></label></div>
+  <div class="timeline">
+   <div class="ticks"><i>00:00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>00:18</i></div>
+   <input type="range" id="scrub" min="0" max="431" step="1" value="0" aria-label="时间轴">
+  </div>
+ </div>
+ <div class="story"><div class="subhead"><h2>分镜</h2><span id="cue"></span></div><div id="shots"></div></div>
+</section>
+<aside>
+ <div class="tooltitle"><h2>换版</h2><div><button id="undo">撤销</button><button id="redo">重做</button><button id="reset">初始版</button></div></div>
+ <div id="tabs"><button data-tab="design" aria-pressed="true">票面</button><button data-tab="pattern" aria-pressed="false">纹卡</button><button data-tab="report" aria-pressed="false">读数</button></div>
+ <div class="panel" id="design">
+  <canvas width="580" height="288" id="ticket" aria-label="成票预览"></canvas>
+  <div class="fields">
+   <label>券名<input id="title" value="夜蛾入场券" maxlength="6" autocomplete="off"></label>
+   <label>券号<input id="serial" value="0217" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <button class="linebtn" id="apply">应用文字</button>
+  <p class="hint">券名限 1 至 6 个汉字、字母或数字。券号为四位数字。按 Enter 应用。</p>
+  <h3>线色组合</h3>
+  <div id="palettes"></div>
+ </div>
+ <div class="panel" id="pattern" hidden>
+  <div class="subhead"><h3>提花纹卡</h3><span>24 列 × 16 行</span></div>
+  <canvas id="card" width="672" height="448" role="img" tabindex="0" aria-label="纹卡编辑格。方向键选格，按空格填色。"></canvas>
+  <div id="inks"></div>
+  <p id="cursor" class="hint"></p>
+  <label class="mirror"><input type="checkbox" id="mirror">左右镜像落笔</label>
+  <p class="hint">先选色，再点格子。方向键移动，空格填色。底色会清除提花孔。每次点击可独立撤销。</p>
+  <button class="linebtn" id="patternEnd">查看成片定版</button>
+ </div>
+ <div class="panel" id="report" hidden>
+  <div class="subhead"><h3>逐行读取记录</h3><button id="csv">下载 CSV</button></div>
+  <div id="rows"></div>
+  <p class="hint">点一行跳到该行织完的最后一帧。“换”指本行选线状态发生变化的次数。各行从底色起算。</p>
+ </div>
+ <div class="work">
+  <div class="subhead"><h2 id="current"></h2><span id="phase"></span></div>
+  <div class="counters"><div>读入行<b id="read"></b></div><div>已织孔<b id="woven"></b></div><div>总孔数<b id="holes"></b></div></div>
+  <p id="live"></p>
+ </div>
+</aside>
+</main>
+<footer><span>自制纹卡 · 读卡程序实测次数 · 静音影像</span><span>空格 播放　← → 逐帧　1–5 切镜</span></footer>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="subhead"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div>
+ <div id="body"></div>
+</dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="notice" role="status" hidden></div>
+<script src="../input/source.js"></script>
+<script src="model.js"></script><script src="art.js"></script><script src="film.js"></script><script src="video.js"></script>
+<script src="studio.js"></script>
+</body></html>

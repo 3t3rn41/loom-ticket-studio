@@ -39,7 +39,7 @@ node app/verify.cjs
 随附原版 MP4 由网页导出的静音 VP8 WebM 转码。需要新版 MP4 时，在具有 libx264 的 FFmpeg 环境下，用下载的文件名替换下方输入。命令保留 432 个样本，按 24 fps 重新设定时间并清除输入元数据。FFmpeg 只用于格式转换。
 
 ```sh
-ffmpeg -i loom-0217-18s.webm -an -map_metadata -1 -vf "settb=1/24,setpts=N,format=yuv420p" -r 24 -c:v libx264 -threads 3 -preset fast -crf 17 -movflags +faststart loom-18.mp4
+ffmpeg -i loom-0217-18s.webm -an -map_metadata -1 -vf "settb=1/24,setpts=N,format=yuv420p" -r 24 -c:v libx264 -threads 3 -preset slow -crf 19 -movflags +faststart loom-18.mp4
 ```
 
 ## 制作署名与授权
