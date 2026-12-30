@@ -58,13 +58,14 @@ function make(ctx,m){
    const t=a+Math.PI*i/n,d=r*(i%2?.29:1);p.push([x+d*Math.cos(t),y+d*Math.sin(t)]);
   }poly(p,col);
  }
- function screw(x,y,r=9,a=.35){
-  oval(x+1,y+2,r+1,r+1,'#0b1423b0');
-  oval(x,y,r,r,grad(x-r,y-r,x+r,y+r,'#fff1c1',brass,'#935f33'),'#734724',1.4);
-  line(x-r*.6*Math.cos(a),y-r*.6*Math.sin(a),x+r*.6*Math.cos(a),y+r*.6*Math.sin(a),shade,r*.24);
- }
+ function screw(x,y,r=9,ang=.35){Mill.screw({c,at,grad,line,oval},x,y,r,ang)}
  function background(f,bright=false){
   box(-6,-6,1292,732,bright?grad(0,0,1280,720,'#C99659',paper,'#D89756'):radial(680,245,825,mid,shade));
+  if(bright)Mill.grain(c,'walnut',-6,-6,1292,732,1.1);
+  else{
+    box(0,0,1280,720,radial(1000,165,524,'#4f947b2a','#18293800'));
+    box(0,0,1280,720,radial(621,323,790,'#05081000','#03061165'));
+  }
   alpha(bright?.12:.2,()=>{
    for(let i=0;i<62;i++){
     const x=((i*151.87)%1380)-50,y=((i*97.83)%768)-24;
@@ -94,7 +95,8 @@ function make(ctx,m){
  function rivetBar(x,y,w,h,paint=mid){
   rect(x,y+6,w,h,10,'#060c16b0');
   rect(x,y,w,h,10,grad(x,y,x,y+h,paint,'#243342',shade),'#090e18',2);
-  line(x+10,y+2,x+w-10,y+2,'#ffffff4d',2);
+  Mill.grain(c,'machined',x+3,y+3,w-6,h-6);
+  line(x+10,y+2,x+w-10,y+2,'#ffffff75',2);line(x+13,y+h-4,x+w-13,y+h-4,'#76634398',1);
   screw(x+20,y+h/2,h>36?8:5);screw(x+w-20,y+h/2,h>36?8:5,-.6);
  }
  function orbital(x,y,r,f){
@@ -107,11 +109,15 @@ function make(ctx,m){
  }
  function shuttle(x,y,s=1,sign=1){
   at(x,y,0,s,()=>{
-   c.scale(sign,1);
+   c.scale(1,1);
    oval(-4,14,89,16,'#080f1990');
    path('M -110 0 Q -75 -25 -45 -25 L 33 -25 Q 68 -23 114 0 Q 76 25 33 25 L -47 25 Q -78 23 -110 0Z',
     grad(0,-24,0,24,'#ffe593','#EDA953','#A4522D'),shade,2.5);
    path('M -99 -1 Q -66 -20 -38 -19 L 30 -19 Q 72 -18 106 0 Q 64 17 30 17 L -43 17 Q -83 15 -99 -1Z',paper,'#723A25',1.4);
+   Mill.grain(c,'walnut',-55,-17,109,34);
+   for(const side of [-1,1]){
+     line(83*side,-6,95*side,-1,'#805a32',1.6);line(83*side,6,95*side,1,'#805a32',1.6);
+   }
    rect(-60,-13,114,26,13,ink);
    rect(-41,-10,74,20,9,grad(0,-10,0,10,W,C,C,'#6F2F2A'));
    for(let i=-35;i<=28;i+=4)line(i,-9,i-3,9,'#ffedab92',1);
@@ -120,32 +126,7 @@ function make(ctx,m){
  }
  // Independent warp / weft layers. The scan cursor visits physical columns
  // in opposite directions on successive rows.
- function cloth(x,y,size,count=384,warp=false){
-  const w=size*24,h=size*16;
-  box(x,y,w,h,grad(x,y,x+w,y+h,shade,ink,mid));
-  for(let k=0;k<=24*4;k++){
-   const u=x+k*size/4;
-   line(u,y,u,y+h,k%4?'#d6f3ff0c':'#afdeef24',1.05);
-  }
-  for(let row=0;row<16;row++)for(let col=0;col<24;col++){
-   const px=x+col*size,py=y+row*size,id=row*24+(row%2?23-col:col);
-   if(id>=count){
-    if(warp){
-     line(px+size*.43,py,px+size*.43,py+size,'#f8d39550',size*.09);
-     line(px+size*.54,py,px+size*.54,py+size,'#ffffff3b',size*.06);
-    }
-    continue;
-   }
-   const key=m.project.cards[row][col],on=key!=='.',colr=on?P[key]:((col+row)%2?mid:ink);
-   box(px+.25,py+.4,size-.5,size-.8,colr);
-   for(let k=1;k<=3;k++){
-    const yy=py+size*k/4,dx=size*.08,dy=(row+col)%2?size*.08:-size*.08;
-    line(px+dx,yy+dy,px+size-dx,yy-dy,on?'#fffceb5c':'#ffffff12',Math.max(1,size*.08));
-    line(px+dx,yy+dy+size*.08,px+size-dx,yy-dy+size*.08,on?'#240e142e':'#03081136',Math.max(.8,size*.045));
-   }
-   if(on)line(px+size*.08,py+size*.08,px+size*.92,py+size*.08,'#ffffee75',size*.052);
-  }
- }
+ function cloth(x,y,size,count=384,warp=false){Mill.warp(c,m,x,y,size,count,warp)}
  function stamp(x,y,r){
   at(x,y,-.13,r/53,()=>{
    oval(0,0,51,51,null,C,4);oval(0,0,45,45,null,C,1.4);
@@ -168,9 +149,16 @@ function make(ctx,m){
   // Intersect with the ticket rectangle so perforations are inward cuts.
   c.beginPath();c.roundRect(x,y,w,h,15);c.clip();shape();c.clip('evenodd');
   box(x,y,w,h,grad(x,y,x+w,y+h,'#FFF0C8',paper,'#EAC990'));
+  Mill.grain(c,'paper',x,y,w,h,1);
+  for(let i=0;i<4;i++)rect(x+4+i*2,y+4+i*2,w-8-i*4,h-8-i*4,13,null,i%2?'#fff1beaf':'#975c235f',.8);
   box(x+16,y+16,529,404,ink);
   rect(x+20,y+20,521,396,0,null,brass,1.6);
   cloth(-430,-162,20,384);
+  Mill.binding({c,line,rect,ink,brass},-430,-162,480,320);
+  for(let j=0;j<=48;j++){
+    const yy=-194+j*8;
+    line(89,yy,94+2*Math.cos(j),yy+2,'#93562580',1.15);line(293,yy,288-2*Math.cos(j),yy+2,'#93562580',1.15)
+  }
   for(let i=0;i<24;i++){
    const xx=-420+i*20;
    line(xx,-172,xx,-180-(i%3)*2,i%2?T:G,2.8);
@@ -182,7 +170,11 @@ function make(ctx,m){
   txt('NIGHT LOOM',-437,188,11,paper,mono,600,'left',2);
   txt('24  ×  16',54,188,11,paper,mono,600,'right',1);
   rect(86,-200,210,400,6,null,ink,2.4);
-  badge(191,-130,49,14,C,ink);
+  for(let j=0;j<60;j++){
+    const ph=tau*j/60,u=Math.cos(ph),v=Math.sin(ph);
+    line(191+u*52,-130+v*52,191+u*(j%5?55:61),-130+v*(j%5?55:61),'#a16432',.92)
+  }
+  badge(191,-130,48,14,C,ink);
   txt('夜 织 所',191,-53,21,ink,sans,700,'center',2);
   line(104,-27,278,-27,ink,1.5);
   const title=m.project.title;
@@ -195,7 +187,10 @@ function make(ctx,m){
   box(332,-199,119,398,ink);
   txt('No.',391,-166,20,paper,roman,700,'center',2);
   at(392,-54,Math.PI/2,1,()=>txt(m.project.serial,0,0,58,paper,mono,700,'center',6));
-  if(seal)stamp(391,113,51);
+  if(seal){
+   c.save();c.shadowColor='#220709';c.shadowOffsetY=1.1;stamp(391,113,51);c.restore();
+   Mill.grain(c,'ink',339,61,104,104,.78)
+  }
   else{oval(391,113,44,44,null,'#e6cd952f',1);spark(391,113,16,'#e6cd954f')}
   txt('N · L',391,181,13,paper,mono,600,'center',2.2);
   alpha(.14,()=>{for(let i=0;i<115;i++)line(x+(i*67)%940,y+(i*97)%436,x+(i*67)%940+6,y+(i*97)%436-.8,'#79542e',.8)});

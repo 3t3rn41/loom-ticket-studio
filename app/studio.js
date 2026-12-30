@@ -22,6 +22,7 @@ function render(value){
  if(document.activeElement!==$('frame'))$('frame').value=frame;
  const shot=shots[s.shot];
  set('cue',shot.cue);
+ for(const marker of document.querySelectorAll('[data-mark]'))pressed(marker,+marker.dataset.mark===frame);
  set('current',M.pad(s.shot+1)+'　'+shot.name);
  set('phase',M.pad(s.phase+1,3)+' / '+M.pad(shot.end-shot.start+1,3));
  set('read',M.pad(s.read));set('woven',M.pad(s.woven,3));set('holes',M.pad(data.total,3));
@@ -41,6 +42,14 @@ function stop(){
  playing=false;cancelAnimationFrame(job);$('play').textContent='▶';$('play').setAttribute('aria-label','播放');
 }
 function seek(n){stop();render(n)}
+for(const marker of document.querySelectorAll('[data-mark]'))marker.onclick=()=>seek(+marker.dataset.mark);
+$('scanCell').onclick=()=>seek(76+4*cy);
+$('weaveCell').onclick=()=>{
+ const cell=cy*24+(cy%2?24-cx:cx+1);
+ let at=144+9*cy;
+ while(at<287&&M.at(data,at).cells<cell)at++;
+ seek(at);
+};
 function start(){
  if(playing)stop();
  const [a,b]=clip?[shots[s.shot].start,shots[s.shot].end]:[0,431];

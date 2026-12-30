@@ -149,3 +149,12 @@ dialog .subhead{margin-bottom:12px}
  .bar button,.bar select{padding:6px 3px;font-size:11px}
  .story{padding:10px 7px}
 }
+
+.marks,.cellcheck{display:flex;gap:6px;align-items:center}
+.marks{margin-top:10px;flex-wrap:wrap}
+.marks button{font-size:12px;color:var(--sub);border-color:transparent;background:#101822;padding:4px 8px;flex:1}
+.marks button:before{content:'◆';font-size:8px;color:var(--mint);margin-right:6px;vertical-align:2px}
+.marks button[aria-pressed=true]{border-color:var(--hot);color:white}
+.cellcheck button{flex:1;font-size:12px;padding:7px 3px}
+.cellcheck{margin-bottom:9px}
+@media(max-width:600px){.marks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.marks button{padding:4px 3px;font-size:11px}.marks button:before{margin-right:3px}}

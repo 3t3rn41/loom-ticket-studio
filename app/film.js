@@ -1,7 +1,7 @@
 (function(g){
 'use strict';
 const {clip,smooth,ramp,pad,at:state}=g.Loom;
-const sin=Math.sin,cos=Math.cos;
+const sin=Math.sin,cos=Math.cos,PI=Math.PI;
 function draw(ctx,m,n){
  const s=state(m,n),t=s.local,f=s.shot===4?360+t:s.f;
  const a=g.LoomArt(ctx,m);
@@ -9,51 +9,7 @@ function draw(ctx,m,n){
  c.save();c.setTransform(1,0,0,1,0,0);c.lineCap='round';c.lineJoin='round';
  function spool(){
   background(f);orbital(922,364,311,t);
-  // The coil rocks around a fixed shaft. Side threads wind in opposite lays.
-  const travel=ramp(t,0,62),spin=t*.158+.85*sin(t*.042);
-  at(928-travel*24,361-9*sin(t*.04),-.205+.085*travel,1.015+travel*.065,()=>{
-   oval(20,257,260,54,'#050d18a0');
-   rect(-24,-290,48,576,8,grad(-24,0,24,0,'#6f573c',paper,'#a76e35'));
-   function flange(y,top){
-    const r=221;
-    oval(0,y+16,r,61,'#74402a',shade,2);
-    box(-r,y,r*2,16,grad(-r,y,r,y,'#804027','#f0aa56','#864834','#d5843d','#793819'));
-    oval(0,y,r,61,grad(0,y-64,0,y+64,top?'#f5cc7f':'#c88140','#eab36d','#aa6437'),shade,2);
-    for(const q of [.95,.86,.6,.56,.32])oval(0,y,q*r,q*61,null,'#8f4f2abb',1.6);
-    for(let k=0;k<48;k++){
-     const ph=spin+k*tau/48,dx=cos(ph),dy=sin(ph);
-     line(dx*198,y+dy*54,dx*212,y+dy*58,'#633f28',k%4===0?3:1);
-    }
-    for(let i=0;i<6;i++){
-     const ph=spin+i*tau/6;
-     oval(162*cos(ph),y+44*sin(ph),13,4.7,shade,brass,1.3);
-    }
-    oval(0,y-3,49,16,'#4C3325',paper,2);
-    rect(-26,y-42,52,42,8,grad(-26,0,26,0,'#653d2b',paper,'#a87840'));
-    oval(0,y-40,26,9,ivory,'#81502f',1.6);
-    oval(0,y-40,15,5,shade);
-   }
-   flange(189,false);
-   const wound=171-7*travel;
-   rect(-wound,-217,wound*2,428,27,C,shade,2);
-   for(let k=0;k<105;k++){
-    const y=-211+3.9*k,dx=wound+2*sin(t*.25+k*.6),wave=sin(k*2.4+spin)*4;
-    c.beginPath();c.moveTo(-dx,y);
-    c.bezierCurveTo(-.77*dx,y+44+wave,.66*dx,y+51-wave,dx,y-4);c.lineWidth=5;
-    c.strokeStyle=[C,C,'#ffda8d74','#60222056',C,'#ffdfa538'][k%6];c.stroke();
-   }
-   for(let i=0;i<12;i++){
-    const v=(i*38+t*3)%379-168;
-    path('M '+(-wound)+' '+(v-26)+' Q -50 '+(v+54)+' '+wound+' '+(v-5),null,'#fcd18a8c',2.2);
-   }
-   rect(-wound-3,-219,2*wound+6,437,23,grad(-wound,0,wound,0,'#261836ac','#74313221','#fff2be38','#ffd9a413','#4a1c287e','#120f2385'));
-   flange(-208,true);
-   for(let j=0;j<3;j++)spark(-96+j*33,-106+j*47,6+sin(j+t*.11)*3,ivory);
-  });
-  const bend=25*sin(t*.18);
-  path('M 964 440 C 705 458 801 '+(615+bend)+' 564 583 C 412 567 365 '+(493+bend)+' 193 575 Q 53 638 -20 593',null,shade,14);
-  path('M 964 437 C 705 455 801 '+(612+bend)+' 564 580 C 412 564 365 '+(490+bend)+' 193 572 Q 53 635 -20 590',null,C,9);
-  path('M 964 435 C 705 453 801 '+(610+bend)+' 564 578 C 412 562 365 '+(488+bend)+' 193 570 Q 53 633 -20 588',null,'#ffdf94b0',1.7);
+  Mill.bobbin(a,t);
   at(91,80,0,1,()=>mast(0,0));
   const enter=ramp(t,0,24);
   at(90,218-16*enter,0,1,()=>{
@@ -77,6 +33,10 @@ function draw(ctx,m,n){
  function reader(){
   background(f);const slide=ramp(t,0,12),lift=ramp(t,63,71);
   const readY=367,dy=33,scan=clip((t-4)/4,-1,16);
+  alpha(.74,()=>{
+    Mill.cog(a,71,150,95,t*.041,30);Mill.cog(a,97,531,139,-t*.032,44);
+    Mill.cog(a,736,512,87,t*.053,29)
+  });
   at(442-24*slide,351,-.055+.032*slide,1,()=>{
    rivetBar(-367,-406,734,868);
    for(const side of [-1,1]){
@@ -87,6 +47,7 @@ function draw(ctx,m,n){
    box(-302,-575,604,1150,grad(-302,0,302,0,'#cc9758',paper,'#fff3d7',paper,'#deaf6f'));
    for(const side of [-1,1]){
     const x=side*282;
+    if(side<0)at(0,y0,0,1,()=>Mill.grain(c,'paper',-302,-630,604,1680,.84));
     for(let j=-16;j<34;j++)oval(x,y0+j*dy,7.2,7.2,shade,'#ae7e53',1.4);
     line(side*263,-420,side*263,426,'#a6754a',1.4);
    }
@@ -113,15 +74,20 @@ function draw(ctx,m,n){
    }
    // A fixed scanner and a moving card share the same row origin.
    const gate=16;
+   box(-302,-85,604,115,grad(0,-85,0,30,'#21141700','#6035174a','#25171600'));
+   box(-302,37,604,73,grad(0,37,0,110,'#37250f00','#28170e99','#28170e00'));
+   rect(-360,-49,720,128,12,null,'#372822',4);
    rect(-352,gate-58,704,42,8,grad(0,gate-58,0,gate-16,brass,'#8E633F','#4C3027'),shade,2);
    rect(-352,gate+16,704,47,8,grad(0,gate+16,0,gate+63,'#e6bd7a','#845837','#4c3027'),shade,2);
    for(let j=0;j<24;j++){
     const x=(j-11.5)*19.1,key=s.read?m.project.cards[s.read-1][j]:'.';
-    rect(x-4.6,gate-46,9.2,36,2,grad(x-4,gate,x+4,gate,steel,paper,steel),shade);
+    const stroke=key==='.'?0:7*(1-ramp((t-4)%4,0,2.5));
+    rect(x-4.6,gate-46,9.2,36+stroke,2,grad(x-4,gate,x+4,gate,steel,paper,steel),shade);
     rect(x-4.5,gate+28,9,20,2,key==='.'?shade:P[key],shade,1.6);
    }
    for(const side of [-1,1]){screw(side*315,gate-37,10);screw(side*315,gate+38,10)}
-   alpha(.63+.28*sin(t*1.56),()=>line(-261,16,261,16,C,3));
+   Mill.grain(c,'machined',-347,gate-55,694,35,.72);Mill.grain(c,'machined',-347,gate+20,694,37,.72);
+   alpha(.65+.24*cos((t-4)*1.57),()=>{c.shadowColor=C;c.shadowBlur=9;line(-261,16,261,16,C,2.4)});
   });
   const x=868+90*(1-slide);
   mast(x,104);
@@ -142,15 +108,22 @@ function draw(ctx,m,n){
  function weave(){
   background(f);const cell=31,w=24*cell,h=16*cell;
   const row=s.row-1;
+  const step=t%9,pick=Math.min(1,step/2);
+  const carriage=row===0?0:row-1+pick*pick*(3-2*pick);
   at(640,356,0,.985+.03*ramp(t,0,143),()=>{
    rect(-443,-362,886,730,36,shade,brass,3.1);
    for(const side of [-1,1]){
     const x=side*414;
     rect(x-24,-380,48,760,18,grad(x-24,0,x+24,0,'#7a4326',brass,'#e5ad63','#774325'),shade,3);
+    Mill.grain(c,'machined',x-21,-376,42,752,.8);
     for(let k=0;k<17;k++)line(x-8,-248+31*k,x+(k%4?5:14),-248+31*k,shade,1.6);
     for(const y of [-285,285])screw(x,y,13);
    }
    cloth(-w/2,-h/2,cell,s.cells,true);
+   const shine=-520+t*9;
+   c.save();c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();
+   box(shine-141,-h/2,282,h,grad(shine-141,0,shine+141,0,'#ffffea00','#ffe9ac0f','#ffffea00'));
+   c.restore();
    for(let k=0;k<24;k++){
     const x=(k-11.5)*cell;
     for(let u=-2;u<=2;u++){
@@ -165,16 +138,20 @@ function draw(ctx,m,n){
     rect(-343,y-17,686,34,9,grad(0,y-17,0,y+17,'#805837','#f8d18b','#b58141','#76502d'),shade,1.6);
     for(let j=-328;j<=328;j+=8)line(j,y-15,j+3,y+15,'#5035237f',1);
    }
-   const y=-h/2+(row+.5)*cell,xx=(s.shuttle-.5)*(w+94);
+   const y=-h/2+(carriage+.5)*cell,xx=(s.shuttle-.5)*(w+94);
    const disappear=1-ramp(t,139,143);
    if(disappear>0){
     alpha(disappear,()=>{
+     const reed=y-20+6*sin(PI*step/8);
+     line(-376,reed+2,376,reed+2,'#0c122586',5);
+     line(-376,reed,376,reed,brass,2);
+     for(let i=-372;i<=372;i+=cell/3)line(i,reed-3,i,reed+3,'#ffebcdae',1.2);
      const start=s.side===1?-405:405;
      path('M '+start+' '+(y+5)+' Q '+((start+xx)/2)+' '+(y+7+9*sin(t*.35))+' '+xx+' '+y,null,G,4);
-     shuttle(xx,y,.77,s.side);
+     at(xx,y,0,1,()=>{c.shadowColor='#090817bd';c.shadowBlur=7;c.shadowOffsetY=5;shuttle(0,0,.77,s.side)});
     });
    }
-   for(const side of [-1,1])poly([[side*435,y-10],[side*398,y],[side*435,y+10]],C);
+   for(const side of [-1,1])if(Math.abs(xx-side*412)>102)poly([[side*435,y-10],[side*398,y],[side*435,y+10]],C);
   });
   at(91,358,0,1,()=>{
    badge(0,-247,34,10,G,C);
@@ -208,8 +185,8 @@ function draw(ctx,m,n){
     line(x-18,y+28,x+18,y-28,'#2f4252',16);
    }
   }
-  const arrive=ramp(t,0,19),push=ramp(t,55,71),drop=ramp(t,25,35)-ramp(t,41,53);
-  const cut=ramp(t,13,23)-ramp(t,24,31),x=641-436*(1-arrive)+1230*push;
+  const arrive=ramp(t,0,15),push=((clip((t-54)/17))**1.65),drop=ramp(t,25,35)-ramp(t,41,53);
+  const cut=ramp(t,15,23)-ramp(t,24,32),x=640-524*(1-arrive)+1150*push;
   const shake=(1-ramp(t,35,41))*ramp(t,34,35)*4*sin(2*t);
   at(640,360+shake,0,1.035-.035*ramp(t,0,63),()=>{
    box(-770,-224,1540,448,'#422d2755');
@@ -219,13 +196,19 @@ function draw(ctx,m,n){
     for(let j=0;j<15;j++)line(z-50-j*28,-200,z-50-j*28,200,'#a56f4070',1);
    }
    at(x-640,0,0,1,()=>{
-    rect(-463,-206,940,438,17,'#271b2257');
+    rect(-463,-206,940,438,17,'#271b2267');
+    Mill.edge(c,5);
     ticket(s.pressed);
    });
-   if(t<33){
-    const pos=-560+cut*563;
+   {
+    const pos=-608+cut*608;
     rivetBar(-521,-310,42,620);
-    rect(-493,pos-232,45,468,4,grad(-493,0,-448,0,steel,W,'#52616b'),shade,1.6);
+    for(const dy of [-265,265])screw(-500,dy,9);
+    rect(-506,-248,12,496,4,grad(-506,0,-494,0,shade,steel,ink),shade);
+    for(let j=-215;j<=215;j+=10)line(-515,j,j%25===0?-504:-509,j,brass,1);
+    rect(-494,pos-232,41,468,4,grad(-494,0,-453,0,steel,W,'#52616b'),shade,1.6);
+    Mill.grain(c,'machined',-492,pos-231,38,462,.8);
+    line(-470,pos-226,-470,pos+232,'#ffedce',2.1);
     rect(-480,pos-209,19,406,3,C,shade,2);
     for(const y of [-169,169])screw(-470,pos+y,6);
     if(t>=23&&t<=28)for(let i=0;i<7;i++)spark(-465-12*(t-22),-165+i*53,4+2*sin(i),C,4,t*.2);
@@ -236,10 +219,11 @@ function draw(ctx,m,n){
     rect(-39,-680,78,672,11,grad(-39,0,39,0,'#625035',W,brass,'#62452a'),shade,2.4);
     rect(-73,-98,146,112,16,grad(-73,0,73,0,shade,mid,ink),shade,3);
     for(const x of [-49,49])screw(x,-73,9);
-    oval(0,17,84,80,'#201d234d');
+    oval(0,17-16*drop,84,80,'#201d234d');
     oval(0,0,82,82,grad(-55,-74,60,68,brass,W,'#88522e'),shade,2);
     oval(0,0,71,71,ink,shade,2);
-    badge(0,0,55,12,brass,C);
+    for(let j=0;j<54;j++)at(0,0,j*tau/54,1,()=>line(0,-68,0,j%3?-64:-59,brass,j%3?1:2));
+    badge(0,0,53,12,brass,C);
    });
    if(t>34&&t<45){
     const k=(t-35)/10;
@@ -249,7 +233,7 @@ function draw(ctx,m,n){
  }
  function finale(){
   background(f);orbital(620,360,466,t);
-  const u=ramp(t,0,40),bounce=sin((t-21)*.32)*(1-ramp(t,25,56));
+  const u=1-(1-clip(t/38))**3,bounce=sin((t-19)*.32)*(1-ramp(t,23,51));
   for(let i=0;i<30;i++){
    const a=i*tau/30,r=558+26*sin(23*i+t*.06);
    const x=640+r*cos(a),y=360+(r*.54)*sin(a);
@@ -259,9 +243,16 @@ function draw(ctx,m,n){
   path('M -10 245 C 114 320 62 536 308 571 C 690 615 740 626 956 598 Q 1246 469 1320 '+(596+flow),null,shade,13);
   path('M -10 241 C 114 316 62 532 308 567 C 690 611 740 622 956 594 Q 1246 465 1320 '+(592+flow),null,C,7);
   path('M 821 -44 C 761 88 1241 14 1170 249 Q 1105 421 1314 354',null,G,6);
-  const ax=-.086+(1-u)*.45+.012*bounce,center=640+(1-u)*962;
-  at(center+12,389,ax,.985,()=>rect(-470,-218,940,436,15,'#020c16aa'));
-  at(center,359-22*bounce,ax,.985+sin(t*.07)*.008,()=>ticket(true));
+  const ax=-.068-(1-u)*.21+.009*bounce,center=640-(1-u)*1147+11*bounce;
+  at(center+5,374-12*bounce,ax,.985,()=>{c.shadowColor='#000614b8';c.shadowBlur=28;rect(-470,-218,940,436,15,'#020c16a6')});
+  at(center,359-15*bounce,ax,.985,()=>{
+    Mill.edge(c,4);
+    ticket(true);
+    const spot=-500+1050*ramp(t,17,51);
+    c.save();c.beginPath();c.roundRect(-468,-216,936,432,14);c.clip();
+    c.transform(1,0,-.38,1,0,0);
+    box(spot-85,-218,170,436,grad(spot-85,0,spot+85,0,'#ffebc500','#fff4d21b','#ffebc500'));c.restore()
+  });
   alpha(ramp(t,15,38),()=>{
    mast(85,63,W,C);
    txt('一 线 成 纹    ·    一 票 入 场',1191,657,24,paper,sans,600,'right',2);

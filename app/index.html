@@ -27,6 +27,9 @@
    <select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
    <label class="tc"><input id="clock" value="00:00:00" maxlength="8" aria-label="时间码，分秒帧" spellcheck="false"></label>
    <label class="frame">帧 <input type="number" id="frame" min="0" max="431" step="1" value="0" aria-label="帧号"> <span>/ 431</span></label></div>
+  <div class="marks" aria-label="动作检查点">
+   <button data-mark="76">首行</button><button data-mark="136">读完</button><button data-mark="215">半幅</button>
+   <button data-mark="287">织成</button><button data-mark="311">裁断</button><button data-mark="323">落印</button><button data-mark="416">定版</button></div>
   <div class="timeline">
    <div class="ticks"><i>00:00</i><i>03</i><i>06</i><i>09</i><i>12</i><i>15</i><i>00:18</i></div>
    <input type="range" id="scrub" min="0" max="431" step="1" value="0" aria-label="时间轴">
@@ -55,6 +58,7 @@
   <p id="cursor" class="hint"></p>
   <label class="mirror"><input type="checkbox" id="mirror">左右镜像落笔</label>
   <p class="hint">先选色，再点格子。方向键移动，空格填色。底色会清除提花孔。每次点击可独立撤销。</p>
+  <div class="cellcheck"><button id="scanCell">定位读入</button><button id="weaveCell">定位织入</button></div>
   <button class="linebtn" id="patternEnd">查看成片定版</button>
  </div>
  <div class="panel" id="report" hidden>
@@ -77,6 +81,6 @@
 <input type="file" id="file" accept=".json,application/json" hidden>
 <div id="notice" role="status" hidden></div>
 <script src="../input/source.js"></script>
-<script src="model.js"></script><script src="art.js"></script><script src="film.js"></script><script src="video.js"></script>
+<script src="model.js"></script><script src="mill.js"></script><script src="art.js"></script><script src="film.js"></script><script src="video.js"></script>
 <script src="studio.js"></script>
 </body></html>
